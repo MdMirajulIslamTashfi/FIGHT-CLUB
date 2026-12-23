@@ -66,19 +66,28 @@ function filtersFrom(query) {
   return f;
 }
 
+// Signed-in admins see the exact problem (setting names and the database's
+// own error message, never values). Everyone else sees a general message.
 function asyncRoute(fn) {
   return async (req, res) => {
+    const admin = auth.isAdmin(req);
     const problems = configProblems();
     if (problems.length) {
       console.error('Settings problem: ' + problems.join(' '));
-      return res.status(503).json({ error: 'The server is missing settings. The site owner needs to check its environment variables.' });
+      return res.status(503).json({ error: admin
+        ? 'Missing settings: ' + problems.join(' ')
+        : 'The server is missing settings. The site owner needs to check its environment variables.' });
     }
     try {
       await dbReady();
       await fn(req, res);
     } catch (err) {
       console.error(err);
-      if (!res.headersSent) res.status(500).json({ error: 'Something went wrong on the server. Check the database connection.' });
+      if (!res.headersSent) {
+        res.status(500).json({ error: admin
+          ? `Database error: ${err.message} (connecting with ${db.connectionSource()})`
+          : 'Something went wrong on the server. Check the database connection.' });
+      }
     }
   };
 }
@@ -133,7 +142,9 @@ app.get('/api/results', rateLimit({ windowMs: 60e3, max: 60 }), asyncRoute(async
 
 // ── Admin API ──
 app.post('/api/admin/login', rateLimit({ windowMs: 15 * 60e3, max: 10 }), (req, res) => {
-  if (configProblems().length) return res.status(503).json({ error: 'The server is missing settings (ADMIN_PASSWORD, SESSION_SECRET or the database).' });
+  const problems = configProblems();
+  // Names only, never values, so the owner can see what to add.
+  if (problems.length) return res.status(503).json({ error: 'The server is missing settings: ' + problems.join(' ') });
   if (!auth.passwordMatches((req.body || {}).password)) return res.status(401).json({ error: 'Wrong password.' });
   auth.setSession(res);
   res.json({ ok: true });

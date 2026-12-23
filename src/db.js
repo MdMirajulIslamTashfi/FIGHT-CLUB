@@ -7,10 +7,44 @@
 
 const { Pool } = require('pg');
 
+// The names Vercel's Storage tab (Neon) may use for the connection address,
+// with or without a prefix (for example STORAGE_DATABASE_URL).
+const URL_NAMES = ['DATABASE_URL', 'POSTGRES_URL', 'DATABASE_URL_UNPOOLED', 'POSTGRES_URL_NON_POOLING', 'POSTGRES_PRISMA_URL'];
+
+function findUrl() {
+  const env = process.env;
+  const keys = Object.keys(env);
+  const candidates = [
+    ...URL_NAMES.filter((n) => env[n]),
+    ...keys.filter((k) => !URL_NAMES.includes(k) && URL_NAMES.some((n) => k.endsWith('_' + n)) && env[k])
+  ];
+  for (const name of candidates) {
+    const url = String(env[name]).trim();
+    // A DBeaver/Java "jdbc:" address cannot be used by Node.js.
+    if (/^postgres(ql)?:\/\//i.test(url)) return { name, url };
+  }
+  return null;
+}
+
 function connectionUrl() {
-  const url = (process.env.DATABASE_URL || process.env.POSTGRES_URL || '').trim();
-  // A DBeaver/Java "jdbc:" address cannot be used by Node.js.
-  return /^postgres(ql)?:\/\//i.test(url) ? url : '';
+  const found = findUrl();
+  return found ? found.url : '';
+}
+
+// Neon also adds separate PGHOST / PGUSER / PGPASSWORD / PGDATABASE settings
+// (possibly with a prefix). Used when there is no address to connect with.
+function findPgVars() {
+  const env = process.env;
+  const hostKey = Object.keys(env).find((k) => (k === 'PGHOST' || k.endsWith('_PGHOST')) && env[k]);
+  if (!hostKey) return null;
+  const prefix = hostKey.slice(0, -'PGHOST'.length);
+  const get = (n) => env[prefix + n];
+  if (!get('PGDATABASE') || !get('PGUSER') || !get('PGPASSWORD')) return null;
+  return {
+    name: prefix + 'PGHOST (and the other PG settings)',
+    host: get('PGHOST'), port: Number(get('PGPORT') || 5432),
+    database: get('PGDATABASE'), user: get('PGUSER'), password: get('PGPASSWORD')
+  };
 }
 
 // SSL: DB_SSL=true or false decides. Without it, SSL is used for a database
@@ -25,21 +59,36 @@ function useSsl(host) {
 }
 
 function poolConfig() {
-  if (process.env.DB_NAME || !connectionUrl()) {
-    const host = process.env.DB_HOST || 'localhost';
-    return {
-      host,
-      port: Number(process.env.DB_PORT || 5432),
-      database: process.env.DB_NAME,
-      user: process.env.DB_USER,
-      password: process.env.DB_PASSWORD,
-      ssl: useSsl(host) ? { rejectUnauthorized: true } : undefined
-    };
+  const dbVars = Boolean(process.env.DB_NAME);
+  const found = dbVars ? null : findUrl();
+  const pgVars = dbVars || found ? null : findPgVars();
+  if (found) {
+    const local = /@(localhost|127\.0\.0\.1)(:|\/)/i.test(found.url);
+    // Hosted databases (Neon and others) need SSL.
+    return { connectionString: found.url, ssl: local ? undefined : { rejectUnauthorized: true } };
   }
-  const url = connectionUrl();
-  const local = /@(localhost|127\.0\.0\.1)(:|\/)/i.test(url);
-  // Hosted databases (Neon and others) need SSL.
-  return { connectionString: url, ssl: local ? undefined : { rejectUnauthorized: true } };
+  if (pgVars) {
+    const { host, port, database, user, password } = pgVars;
+    return { host, port, database, user, password, ssl: useSsl(host) || Boolean(process.env.VERCEL) ? { rejectUnauthorized: true } : undefined };
+  }
+  const host = process.env.DB_HOST || 'localhost';
+  return {
+    host,
+    port: Number(process.env.DB_PORT || 5432),
+    database: process.env.DB_NAME,
+    user: process.env.DB_USER,
+    password: process.env.DB_PASSWORD,
+    ssl: useSsl(host) ? { rejectUnauthorized: true } : undefined
+  };
+}
+
+// Which settings the database connection comes from (names only, for admins).
+function connectionSource() {
+  if (process.env.DB_NAME) return 'the DB_ settings (DB_HOST=' + (process.env.DB_HOST || 'localhost') + ')';
+  const found = findUrl();
+  if (found) return found.name;
+  const pg = findPgVars();
+  return pg ? pg.name : 'nothing';
 }
 
 const pool = new Pool({ ...poolConfig(), max: process.env.VERCEL ? 3 : 10 });
@@ -47,9 +96,11 @@ const pool = new Pool({ ...poolConfig(), max: process.env.VERCEL ? 3 : 10 });
 function settingsProblem() {
   if (process.env.DB_NAME) {
     const missing = ['DB_USER', 'DB_PASSWORD'].filter((k) => !process.env[k]);
-    return missing.length ? missing.join(' and ') + ' empty' : '';
+    return missing.length ? missing.join(' and ') + ' empty.' : '';
   }
-  return connectionUrl() ? '' : 'Set DB_NAME, DB_USER and DB_PASSWORD (or DATABASE_URL on Vercel).';
+  if (findUrl() || findPgVars()) return '';
+  return 'No database setting found. On Vercel, connect a database in the Storage tab (it adds DATABASE_URL) and redeploy. ' +
+    'On your computer, set DB_NAME, DB_USER and DB_PASSWORD in .env.';
 }
 
 // The same table as db/schema.sql, kept here so Vercel bundles it with the code.
@@ -101,4 +152,4 @@ async function deleteResponse(surveyId, id) {
   return rowCount > 0;
 }
 
-module.exports = { pool, migrate, insertResponse, listResponses, deleteResponse, settingsProblem };
+module.exports = { pool, migrate, insertResponse, listResponses, deleteResponse, settingsProblem, connectionSource };
