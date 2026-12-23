@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FIGHT CLUB · A 2D fighting game set in Bangladesh</title>
+  <meta name="description" content="FIGHT CLUB is a 2D pixel-art fighting game set in Bangladesh. Three fighters, three Bangladeshi stages, a CPU that fights through emotions, in English or Bangla.">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#140e12">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/theme.js"></script>
+</head>
+<body>
+  <main class="wrap wide">
+    <header class="site-head">
+      <a class="brand" href="/">
+        <img class="brand-logo" src="/img/logo-header.webp" alt="FIGHT CLUB" width="360" height="136">
+      </a>
+      <nav class="nav" aria-label="Site"><a href="/" aria-current="page">Game</a><a href="/survey">Survey</a><a href="/results">Results</a></nav>
+      <div data-theme-switch></div>
+    </header>
+
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-text">
+        <div class="eyebrow"><span data-game-version>Beta</span> · free playtest</div>
+        <h1 class="hero-logo"><img src="/img/logo.webp" alt="FIGHT CLUB" width="1100" height="414"></h1>
+        <p class="lead">A 2D pixel-art fighting game set in Bangladesh. Three fighters, three Bangladeshi stages,
+          and a CPU opponent that fights through emotions. Play it in English or Bangla.</p>
+        <div class="hero-actions">
+          <a class="btn primary big" data-game-link target="_blank" rel="noopener">▶ Play online</a>
+          <a class="btn big" id="download-btn" href="#" download hidden>⬇ Download for Windows <span class="btn-meta" id="download-size"></span></a>
+          <a class="btn big ghost" href="/survey">Take the survey</a>
+        </div>
+        <p class="small muted" id="download-note">The online version runs in Opera GX, Chrome or Edge.</p>
+      </div>
+      <figure class="hero-art">
+        <img src="/img/title-en.jpg" alt="FIGHT CLUB title screen" width="1280" height="720" id="hero-img">
+        <div class="art-switch" role="group" aria-label="Title screen language">
+          <button type="button" data-art="en" aria-pressed="true">English</button>
+          <button type="button" data-art="bn" aria-pressed="false">বাংলা</button>
+        </div>
+      </figure>
+    </section>
+
+    <!-- Features -->
+    <section class="block" aria-labelledby="features-h">
+      <div class="block-head">
+        <span class="eyebrow">Features</span>
+        <h2 id="features-h">What's in the beta</h2>
+      </div>
+      <ul class="features">
+        <li><span class="f-icon" aria-hidden="true">⚔</span><strong>Two game modes</strong><span>Arcade against the CPU, or VS Player with a friend on one PC.</span></li>
+        <li><span class="f-icon" aria-hidden="true">♟</span><strong>Three fighters</strong><span>Different reach, speed and guard-breaking power.</span></li>
+        <li><span class="f-icon" aria-hidden="true">⛰</span><strong>Three Bangladeshi stages</strong><span>Sundarban, Puran Dhaka and Bandarban, or a random stage every round.</span></li>
+        <li><span class="f-icon" aria-hidden="true">♥</span><strong>An emotional CPU</strong><span>It fights through happiness, anger, fear and anxiety, on Easy, Medium or Hard.</span></li>
+        <li><span class="f-icon" aria-hidden="true">অ</span><strong>Full Bangla version</strong><span>Menus, fight banners, announcer voice and intro video. Switch any time in Settings.</span></li>
+        <li><span class="f-icon" aria-hidden="true">◎</span><strong>Keyboard or controller</strong><span>Xbox and most USB pads, with every control rebindable for both players.</span></li>
+        <li><span class="f-icon" aria-hidden="true">⏱</span><strong>Best of three rounds</strong><span>A 99-second timer or unlimited time, with Perfect, Excellent and Great ratings.</span></li>
+        <li><span class="f-icon" aria-hidden="true">✦</span><strong>Arcade fighting feel</strong><span>Hitstop on impact, pushback, an input buffer and a guard that can break.</span></li>
+      </ul>
+    </section>
+
+    <!-- Fighters -->
+    <section class="block" aria-labelledby="fighters-h">
+      <div class="block-head">
+        <span class="eyebrow">Fighters</span>
+        <h2 id="fighters-h">Pick your fighter</h2>
+        <p class="muted">Every fighter has 100 health and three attacks: light, medium and heavy.</p>
+      </div>
+      <div class="fighters">
+        <article class="fighter">
+          <div class="fighter-stage"><div class="sprite sprite-champa" role="img" aria-label="Champa, standing ready"></div></div>
+          <h3>Champa</h3>
+          <p class="role">The Samurai · long sword</p>
+          <p>Controls space from far away. The longest reach in the game, but the slowest.</p>
+          <dl class="stats">
+            <dt>Reach</dt><dd><span class="meter"><span class="w100"></span></span></dd>
+            <dt>Speed</dt><dd><span class="meter"><span class="w33"></span></span></dd>
+            <dt>Guard break</dt><dd><span class="meter"><span class="w70"></span></span></dd>
+          </dl>
+        </article>
+        <article class="fighter">
+          <div class="fighter-stage"><div class="sprite sprite-rubel" role="img" aria-label="Rubel, standing ready"></div></div>
+          <h3>Rubel</h3>
+          <p class="role">The Fighter · fists</p>
+          <p>Has to get close, but is the fastest and breaks guards 40% faster than the others.</p>
+          <dl class="stats">
+            <dt>Reach</dt><dd><span class="meter"><span class="w50"></span></span></dd>
+            <dt>Speed</dt><dd><span class="meter"><span class="w100"></span></span></dd>
+            <dt>Guard break</dt><dd><span class="meter"><span class="w100"></span></span></dd>
+          </dl>
+        </article>
+        <article class="fighter">
+          <div class="fighter-stage"><div class="sprite sprite-jashim" role="img" aria-label="Jashim, standing ready"></div></div>
+          <h3>Jashim</h3>
+          <p class="role">The Shinobi · quick blade</p>
+          <p>The in-between fighter: good reach and fast attacks.</p>
+          <dl class="stats">
+            <dt>Reach</dt><dd><span class="meter"><span class="w90"></span></span></dd>
+            <dt>Speed</dt><dd><span class="meter"><span class="w67"></span></span></dd>
+            <dt>Guard break</dt><dd><span class="meter"><span class="w70"></span></span></dd>
+          </dl>
+        </article>
+      </div>
+    </section>
+
+    <!-- Stages -->
+    <section class="block" aria-labelledby="stages-h">
+      <div class="block-head">
+        <span class="eyebrow">Stages</span>
+        <h2 id="stages-h">Fight across Bangladesh</h2>
+      </div>
+      <div class="stages">
+        <figure class="stage"><img src="/img/stage-sundarban.jpg" alt="The Sundarban stage" width="1100" height="614" loading="lazy"><figcaption>Sundarban</figcaption></figure>
+        <figure class="stage"><img src="/img/stage-puran-dhaka.jpg" alt="The Puran Dhaka stage" width="1100" height="614" loading="lazy"><figcaption>Puran Dhaka</figcaption></figure>
+        <figure class="stage"><img src="/img/stage-bandarban.jpg" alt="The Bandarban stage" width="1100" height="614" loading="lazy"><figcaption>Bandarban</figcaption></figure>
+      </div>
+    </section>
+
+    <!-- Intro video -->
+    <section class="block" aria-labelledby="intro-h">
+      <div class="block-head row">
+        <div>
+          <span class="eyebrow">Intro</span>
+          <h2 id="intro-h">Watch the intro</h2>
+        </div>
+        <div class="art-switch" role="group" aria-label="Intro language">
+          <button type="button" data-video="en" aria-pressed="true">English</button>
+          <button type="button" data-video="bn" aria-pressed="false">বাংলা</button>
+        </div>
+      </div>
+      <video id="intro-video" class="intro" controls preload="none" poster="/img/title-en.jpg" width="1280" height="720">
+        <source src="/video/intro-en.mp4" type="video/mp4">
+      </video>
+    </section>
+
+    <!-- Controls -->
+    <section class="block" aria-labelledby="controls-h">
+      <div class="block-head">
+        <span class="eyebrow">How to play</span>
+        <h2 id="controls-h">Controls</h2>
+        <p class="muted">These are the defaults. Change any of them in Settings → Key Bindings.</p>
+      </div>
+      <div class="controls-grid">
+        <div class="card">
+          <h3>Keyboard</h3>
+          <div class="table-wrap">
+            <table class="list">
+              <thead><tr><th scope="col">Action</th><th scope="col">Player 1</th><th scope="col">Player 2</th></tr></thead>
+              <tbody>
+                <tr><td>Move</td><td><kbd>A</kbd> <kbd>D</kbd></td><td><kbd>←</kbd> <kbd>→</kbd></td></tr>
+                <tr><td>Jump</td><td><kbd>W</kbd></td><td><kbd>↑</kbd></td></tr>
+                <tr><td>Block (hold)</td><td><kbd>S</kbd></td><td><kbd>↓</kbd></td></tr>
+                <tr><td>Attack 1 / 2 / 3</td><td><kbd>J</kbd> <kbd>K</kbd> <kbd>L</kbd></td><td><kbd>Num 1</kbd> <kbd>Num 2</kbd> <kbd>Num 3</kbd></td></tr>
+                <tr><td>Select</td><td><kbd>Space</kbd></td><td><kbd>Num 0</kbd></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Controller</h3>
+          <div class="table-wrap">
+            <table class="list">
+              <thead><tr><th scope="col">Action</th><th scope="col">Button (Xbox names)</th></tr></thead>
+              <tbody>
+                <tr><td>Move, jump, block</td><td>D-pad or left stick</td></tr>
+                <tr><td>Attack 1 / 2 / 3</td><td><kbd>X</kbd> <kbd>Y</kbd> <kbd>B</kbd></td></tr>
+                <tr><td>Pause</td><td><kbd>Start</kbd></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="small muted">In the browser, press any button on the controller once so the game sees it.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Survey call to action -->
+    <section class="cta card">
+      <div>
+        <span class="eyebrow">Playtest survey</span>
+        <h2>Played it? Tell us how it felt.</h2>
+        <p class="muted">About 5 minutes, fully anonymous: no sign-in and no email.</p>
+      </div>
+      <a class="btn primary big" href="/survey">Start the survey →</a>
+    </section>
+
+    <footer class="foot">FIGHT CLUB · <span data-game-version>Beta</span> · made in Bangladesh with GameMaker</footer>
+  </main>
+
+  <script src="/shared/questions.js"></script>
+  <script src="/home.js"></script>
+</body>
+</html>

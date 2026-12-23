@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FIGHT CLUB · Playtest Survey</title>
+  <meta name="description" content="Anonymous playtest survey for FIGHT CLUB.">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#140e12">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/theme.js"></script>
+</head>
+<body>
+  <main class="wrap">
+    <header class="site-head">
+      <a class="brand" href="/">
+        <img class="brand-logo" src="/img/logo-header.webp" alt="FIGHT CLUB" width="360" height="136">
+        <span class="brand-sub">Playtest survey</span>
+      </a>
+      <nav class="nav" aria-label="Site"><a href="/">Game</a><a href="/survey" aria-current="page">Survey</a><a href="/results">Results</a></nav>
+      <div data-theme-switch></div>
+    </header>
+
+    <noscript><div class="banner error">This survey needs JavaScript turned on.</div></noscript>
+
+    <!-- Start screen -->
+    <section id="intro" class="card" hidden>
+      <div class="eyebrow">Beta playtest</div>
+      <h1>How was your fight?</h1>
+      <p class="lead" id="intro-text"></p>
+      <p><span class="pill-note">Anonymous · no sign-in · about 5 minutes</span></p>
+      <div id="intro-notice"></div>
+      <div class="actions">
+        <a class="btn" id="play-link" target="_blank" rel="noopener">Play the game ↗</a>
+        <span class="spacer"></span>
+        <button class="btn primary" id="start" type="button">Start the survey →</button>
+      </div>
+    </section>
+
+    <!-- Survey -->
+    <form id="survey" class="card" hidden novalidate>
+      <div class="progress-label"><span id="step-label"></span><span id="step-pct"></span></div>
+      <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
+      <div id="form-banner" role="alert"></div>
+      <h2 id="section-title" tabindex="-1"></h2>
+      <p class="muted" id="section-help"></p>
+      <div id="questions"></div>
+
+      <!-- Left empty by people; bots fill it in. -->
+      <div class="honey" aria-hidden="true">
+        <label>Website <input type="text" name="website" id="website" tabindex="-1" autocomplete="off"></label>
+      </div>
+
+      <div class="actions">
+        <button class="btn" type="button" id="back">← Back</button>
+        <span class="spacer"></span>
+        <button class="btn primary" type="submit" id="next">Next →</button>
+      </div>
+    </form>
+
+    <footer class="foot">Your answers are stored without your name, email or IP address.</footer>
+  </main>
+
+  <script src="/shared/questions.js"></script>
+  <script src="/common.js"></script>
+  <script src="/survey.js"></script>
+</body>
+</html>

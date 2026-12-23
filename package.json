@@ -1,0 +1,23 @@
+{
+  "name": "fightclub-survey",
+  "version": "1.0.0",
+  "private": true,
+  "description": "FIGHT CLUB game site and anonymous playtest survey, with a public results page and an admin dashboard. Runs on Node.js and PostgreSQL, locally or on Vercel.",
+  "type": "commonjs",
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "build": "node scripts/build-download-info.js",
+    "db:init": "node -e \"require('dotenv').config({ override: true }); require('./src/db').migrate().then(() => { console.log('Table survey_responses is ready.'); process.exit(0); }).catch((e) => { console.error(e.message); process.exit(1); })\"",
+    "secret": "node -e \"console.log(require('crypto').randomBytes(48).toString('base64url'))\""
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "express": "^4.21.2",
+    "pg": "^8.13.1"
+  }
+}

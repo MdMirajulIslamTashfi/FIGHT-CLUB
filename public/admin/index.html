@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>FIGHT CLUB · Survey admin</title>
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#140e12">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/theme.js"></script>
+</head>
+<body>
+  <!-- Sign in -->
+  <main id="login-view" class="wrap" hidden>
+    <section class="card login">
+      <header class="brand">
+        <img class="brand-logo" src="/img/logo-header.webp" alt="FIGHT CLUB" width="360" height="136">
+        <div class="brand-sub">Survey admin</div>
+      </header>
+      <div class="login-theme" data-theme-switch></div>
+      <h2>Sign in</h2>
+      <p class="muted small">Use the ADMIN_PASSWORD from your .env file.</p>
+      <form id="login-form">
+        <label for="password" class="small muted">Password</label>
+        <input type="password" id="password" autocomplete="current-password" required>
+        <div id="login-error" role="alert"></div>
+        <button class="btn primary" type="submit">Sign in</button>
+      </form>
+    </section>
+  </main>
+
+  <!-- Dashboard -->
+  <main id="dash-view" class="wrap wide" hidden>
+    <header class="brand">
+      <img class="brand-logo" src="/img/logo-header.webp" alt="FIGHT CLUB" width="360" height="136">
+        <div class="brand-sub">Survey admin dashboard</div>
+      <div class="brand-right">
+        <div data-theme-switch></div>
+        <a class="btn small" href="/survey" target="_blank" rel="noopener">Open survey ↗</a>
+        <a class="btn small" href="/results" target="_blank" rel="noopener">Public results ↗</a>
+        <button class="btn small" id="logout" type="button">Sign out</button>
+      </div>
+    </header>
+
+    <div class="toolbar">
+      <label>Version played <select id="f-version"><option value="">All</option></select></label>
+      <label>Language <select id="f-language"><option value="">All</option></select></label>
+      <label>From <input type="date" id="f-from"></label>
+      <label>To <input type="date" id="f-to"></label>
+      <div class="btns">
+        <button class="btn" id="refresh" type="button">Refresh</button>
+        <a class="btn primary" id="export" href="/api/admin/export.csv">Download CSV</a>
+      </div>
+    </div>
+
+    <div id="dash-error" role="alert"></div>
+    <div class="kpis" id="kpis"></div>
+
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" id="tab-summary" aria-controls="panel-summary" aria-selected="true" type="button">Summary</button>
+      <button class="tab" role="tab" id="tab-text" aria-controls="panel-text" aria-selected="false" type="button">Written answers</button>
+      <button class="tab" role="tab" id="tab-responses" aria-controls="panel-responses" aria-selected="false" type="button">All responses</button>
+    </div>
+
+    <section id="panel-summary" role="tabpanel" aria-labelledby="tab-summary"></section>
+    <section id="panel-text" role="tabpanel" aria-labelledby="tab-text" hidden>
+      <div class="toolbar"><label>Search written answers <input type="search" id="text-search" placeholder="e.g. controller, Champa, crash"></label></div>
+      <div id="text-list"></div>
+    </section>
+    <section id="panel-responses" role="tabpanel" aria-labelledby="tab-responses" hidden></section>
+  </main>
+
+  <script src="/shared/questions.js"></script>
+  <script src="/common.js"></script>
+  <script src="/admin/admin.js"></script>
+</body>
+</html>
