@@ -1,252 +1,275 @@
 <p align="center">
-  <img src="public/img/logo.webp" alt="FIGHT CLUB" width="480">
+  <img src="public/img/logo.webp" alt="FIGHT CLUB" width="560">
 </p>
 
-# FIGHT CLUB · Game site and playtest survey
+<p align="center"><b>A 2D pixel-art fighting game set in Bangladesh, made in GameMaker.</b></p>
 
-A small website for FIGHT CLUB (ফাইট ক্লাব) plus an anonymous playtest survey. It runs on
-Node.js with a PostgreSQL database, **on your own computer** or **on Vercel**.
+Three fighters, three Bangladeshi stages, a CPU opponent that fights through emotions, and the whole game playable in **English or Bangla**.
 
-| Page | Address | Who uses it |
+> **Status:** Beta 0.1.8, a private beta for friends and testers.
+
+This repository holds the game's **website**: a home page about the game, an anonymous playtest survey, a public results page and an admin dashboard. See [The website](#the-website) at the end.
+
+---
+
+## Get the game
+
+- **▶ [Play online on GX.games](https://gx.games/games/fq16tb/fight-club/)**: runs in a Chromium-based browser (Opera GX, Chrome, Edge). Controllers work after you press any button on them.
+- **⬇ Windows:** download the installer from the [Releases page](https://github.com/MdMirajulIslamTashfi/FIGHT-CLUB/releases). Windows may show "Windows protected your PC" because the beta isn't signed yet: click **More info**, then **Run anyway**.
+- **Feedback:** after playing, please fill in the playtest survey on the website. It takes about 5 minutes and is fully anonymous.
+
+---
+
+## Contents
+
+- [Features](#features)
+- [Fighters](#fighters)
+- [Stages](#stages)
+- [How a match works](#how-a-match-works)
+- [Combat rules](#combat-rules)
+- [Controls](#controls)
+- [The CPU opponent](#the-cpu-opponent)
+- [Languages](#languages)
+- [Settings](#settings)
+- [The website](#the-website)
+- [Credits and asset notes](#credits-and-asset-notes)
+
+---
+
+## Features
+
+- **Two game modes:** Arcade (you against the CPU) and VS Player (two players on one PC).
+- **Three fighters** with different reach, speed and damage.
+- **Three stages:** Sundarban, Puran Dhaka and Bandarban, or Random, which loads a different stage every round.
+- **Best-of-three rounds**, with a 99-second timer or unlimited time.
+- **A CPU that fights through emotions** (happiness, anger, fear, anxiety), with Easy, Medium and Hard levels.
+- **Full Bangla version:** menus, fight banners, announcer voice and intro video. Switch language any time in Settings.
+- **Keyboard or controller** for each player. Xbox (XInput) and most other USB pads (DirectInput) work, and so do pads in the browser.
+- **Fully rebindable controls** for both keyboard and controller.
+- **Pause menu** with Resume, Settings, Return to Title and Quit to Desktop.
+- **Fighting-game feel:** frame data, hitstop on impact, pushback, an input buffer, attack cooldowns and a guard break.
+- **Its own sounds per fighter:** each character has their own attack swings and hit impacts.
+
+---
+
+## Fighters
+
+| Fighter | Style | Reach | Speed | Damage (Attack 1 / 2 / 3) |
+|---|---|---|---|---|
+| **Champa**, the Samurai | Long sword, spacing fighter | Longest (51) | Slowest | 2 / 3 / 4 |
+| **Rubel**, the Fighter | Fists, the hard hitter (breaks guards 40% faster) | Shortest (≈26) | Fastest | 2 / 3 / 4 |
+| **Jashim**, the Shinobi | Quick blade, in-between | Medium (≈46) | Fast | 2 / 3 / 4 |
+
+Every fighter has **100 health** and three attacks:
+
+| Attack | Kind | Speed | Damage |
+|---|---|---|---|
+| Attack 1 | Light | Fast (3–5 frame start-up) | 2 |
+| Attack 2 | Medium | Medium (6–9 frames) | 3 |
+| Attack 3 | Heavy | Slow (11–15 frames) | 4 |
+
+Attacks can be chained as quickly as their animations allow; there is only a tiny gap (4 / 8 / 16 frames) before the next attack can start.
+
+Reach and speed are traded against each other on purpose. Champa controls space from far away, Jashim is the quick one, and Rubel has to get close but hits hardest.
+
+---
+
+## Stages
+
+| Sundarban | Puran Dhaka | Bandarban |
 |---|---|---|
-| Home | `/` | Everyone. Fighters, stages, features, intro video and controls, with **Play online** and **Download for Windows** buttons. |
-| Survey | `/survey` | Testers. No sign-in, no email, about 5 minutes. |
-| Community results | `/results` | Testers see the totals after they answer (no written answers). |
-| Admin dashboard | `/admin` | You. Charts for every question, every written answer, each response, CSV download, delete. |
+| <img src="public/img/stage-sundarban.jpg" alt="Sundarban stage" width="260"> | <img src="public/img/stage-puran-dhaka.jpg" alt="Puran Dhaka stage" width="260"> | <img src="public/img/stage-bandarban.jpg" alt="Bandarban stage" width="260"> |
 
-Every page has a **Light / Dark / System** theme switch. System follows the device's own
-setting, and each visitor's choice is remembered in their browser.
-
-**What is anonymous:** the database stores only the answers and the time they were sent.
-No name (unless a tester types a nickname), no email, no IP address, no account.
+Pick a stage before the match, or choose **Random** for a different stage every round. Each stage has its own floor height and side walls.
 
 ---
 
-## A. Run it on your computer
+## How a match works
 
-### 1. What you need
-
-- **Node.js 18 or newer**: <https://nodejs.org> (the LTS version)
-- **PostgreSQL**, for example with DBeaver to manage it
-
-### 2. Create the database
-
-In DBeaver, connected as `postgres`, run:
-
-```sql
-CREATE DATABASE fightclubsurvey;
-```
-
-The app creates its table (`survey_responses`) by itself.
-
-### 3. Fill in `.env`
-
-Copy `.env.example` to a new file named `.env` and fill it in:
-
-```ini
-DB_HOST=localhost
-DB_PORT=5432
-DB_NAME=fightclubsurvey
-DB_USER=postgres
-DB_PASSWORD="your-database-password"
-
-ADMIN_PASSWORD=your-admin-password
-SESSION_SECRET=paste-the-code-here
-PORT=3000
-```
-
-- The five `DB_` lines are the same details you type into DBeaver. Keep the quote marks
-  around the password.
-- `ADMIN_PASSWORD` opens the admin dashboard (at least 8 characters).
-- For `SESSION_SECRET`, run `npm run secret` and paste what it prints.
-
-### 4. Run it
-
-```bash
-npm install
-node check-db.js     # optional: tests the database settings
-npm start
-```
-
-It prints the address of every page. Open `http://localhost:3000`.
-
-**Testers on the same Wi-Fi** can open `http://YOUR-PC-IP:3000` (find the IP with
-`ipconfig`; allow Node.js through Windows Firewall when it asks).
+- **Format:** best of three, so the first to win **2 rounds** wins the match.
+- **Round start:** "Round 1 / Round 2 / Final Round", then "Fight!".
+- **K.O.:** a fighter's health reaches zero.
+- **Time out:** the fighter with the higher **health percentage** wins the round.
+- **Draw:** equal health percentage. **Both** fighters get a point.
+- After every K.O. or Time Out the announcer rates the round winner, in English or Bangla:
+  - **Perfect:** no health lost.
+  - **Excellent:** 10% or more health left.
+  - **Great:** a close win, **less than 10%** health left.
+- **Match result:** "You Win" or "You Lose" in Arcade, "Player 1 / Player 2 Wins" in VS Player.
 
 ---
 
-## B. Put it on Vercel
+## Combat rules
 
-Vercel runs the site for you on the internet, with HTTPS, so testers can reach it from
-anywhere. Your computer doesn't need to stay on.
+- **Attack rhythm:** light attacks are fast and weak, heavies are slow and strong. Attacks can be thrown back to back; only a tiny gap (under 0.3 s) separates one from the next.
+- **Blocking:**
+  - Attacks 1 and 2 do **no damage** to a blocking fighter.
+  - The heavy Attack 3 gets through at **50% damage**.
+  - A block only works when you face the attack. Raising your guard turns you toward the opponent automatically.
+- **Guard break:** a guard meter, shown under each health bar with its percentage.
+  - Holding block wears it down. After about 4 seconds of holding, the guard drops.
+  - Every blocked hit takes a chunk out of it (more for heavier attacks, and 40% more from Rubel).
+  - A blocked hit that empties the meter **breaks the guard**: a 0.75 s stun, open to a free hit.
+  - The meter refills whenever you are not blocking.
+- **Hitstun and hitstop:** a clean hit stuns the defender, and both fighters freeze for a few frames to sell the impact.
+- **Pushback:** every hit or block pushes the two fighters apart, so nobody gets stuck to the other. In the corner, the attacker is pushed back instead.
+- **Jumps:** the direction you hold when you jump decides the arc, and you can't steer in the air. Attacks work in the air too.
 
-> **The database must be online too.** Vercel can't reach the PostgreSQL on your own
-> computer, so the site needs a hosted PostgreSQL database. Option 1 below is the easiest.
+---
 
-### 1. Put the project on GitHub
+## Controls
 
-Create a new repository on your other account and upload this whole folder, **except**
-`node_modules` and `.env` (both are already in `.gitignore`).
+Each player picks **Keyboard** or **Controller** in **Settings → Key Bindings**. Both default to keyboard. Every binding can be changed there.
 
-The Windows installer in `public/downloads/` (about 71 MB) is included. GitHub shows a
-warning for files over 50 MB but accepts them. If you'd rather not upload it, see
-"The Windows download" below.
+### Keyboard (defaults)
 
-### 2. Import it on Vercel
+| Action | Player 1 | Player 2 |
+|---|---|---|
+| Move left / right | A / D | ← / → |
+| Jump | W | ↑ |
+| Block (hold) | S | ↓ |
+| Attack 1 / 2 / 3 | J / K / L | Num 1 / Num 2 / Num 3 |
+| Select / confirm | Space | Num 0 |
 
-1. Sign in to Vercel with your other account and click **Add New → Project**.
-2. Pick the GitHub repository. Vercel detects **Express** by itself: leave the build
-   settings as they are.
-3. Click **Deploy**. The first deploy can't save survey answers yet, because there is no
-   database. That's fixed in the next step.
+Player 2's attacks are on the number pad. On a laptop without one, player 2 is best on a controller.
 
-### 3. Add a database
+### Controller (defaults, Xbox names)
 
-**Option 1: through Vercel (easiest).** In your project, open **Storage → Create Database**,
-choose **Neon (Postgres)**, pick the free plan and a region near Bangladesh (for example
-Singapore), and connect it to the project. Vercel adds the connection setting
-(`DATABASE_URL`) for you. Don't add any `DB_` settings in this case.
-
-**Option 2: any other hosted PostgreSQL.** Create a database with your provider, then add
-its details as settings in step 4:
-`DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` and `DB_PASSWORD`. SSL is turned on for you on
-Vercel. If your provider doesn't use SSL, also add `DB_SSL=false`.
-
-### 4. Add the settings
-
-In your project, open **Settings → Environment Variables** and add:
-
-| Name | Value |
+| Action | Button |
 |---|---|
-| `ADMIN_PASSWORD` | Your admin password (at least 8 characters) |
-| `SESSION_SECRET` | A long random code (run `npm run secret` on your computer and copy it) |
-| `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` | Only for database Option 2 |
+| Move | D-pad or left stick ← / → |
+| Jump | D-pad or left stick ↑ |
+| Block (hold) | D-pad or left stick ↓ |
+| Attack 1 / 2 / 3 | X / Y / B |
+| Select / Enter | A |
+| Pause | START (cannot be rebound) |
 
-Then open **Deployments**, click the **⋯** menu on the latest one and choose **Redeploy**, so
-the new settings take effect.
+### Menus and system keys
 
-### 5. Check it
+| Key | What it does |
+|---|---|
+| Either player's move / jump / block keys, D-pad or stick | Move through every menu (fighter select, stage select, settings, pause). They follow your key bindings. |
+| Enter, a player's Select key, or A on a pad | Choose |
+| Esc, or B on a pad | Go back |
+| Esc or START in a match | Pause menu |
+| F1 | Debug view: hitboxes, CPU state, FPS |
+| F9 | Screenshot of the whole game window, saved as `FightClub_<date>_<time>.png` in `%LOCALAPPDATA%\fightclub\Screenshots` |
 
-- Open your Vercel address (for example `https://your-project.vercel.app`).
-- Open `/api/health`. It should show `{"ok":true}`, which means the database is connected
-  and the table has been created.
-- Open `/admin`, sign in, and send yourself a test survey answer.
-
-Every time you push a change to GitHub, Vercel deploys it automatically.
-
----
-
-## The Windows download
-
-The home page reads `public/downloads/info.json` to show the **Download for Windows** button
-and its size. `npm start` rebuilds that file from what's in `public/downloads/`, so after you
-change the installer, run `npm start` once on your computer before you push to GitHub.
-
-- **Normal way:** put the installer in `public/downloads/` (any name ending in `.exe`). For a
-  new build, replace the file.
-- **Host it somewhere else** (for example a GitHub Release, which takes much bigger files):
-  add `DOWNLOAD_URL` (the file's `https://` link) and `DOWNLOAD_SIZE_MB` (its size, optional)
-  to your `.env`, delete the `.exe` from `public/downloads/`, run `npm start` once, then push.
-  On Vercel, add the same two settings under **Environment Variables** too.
-
-With no `.exe` and no `DOWNLOAD_URL`, the button is hidden.
+If both players choose Controller, Player 1 gets the first pad connected and Player 2 the second.
 
 ---
 
-## The admin dashboard
+## The CPU opponent
 
-- **Filters** (version played, language, dates) apply to everything on the page and to the CSV.
-- **Summary**: a chart for every question, section by section, and headline numbers: average
-  fun, controls, "would play again", crash rate and controller trouble.
-- **Written answers**: every text answer, newest first, with a search box.
-- **All responses**: one row per tester. Click a row to see all their answers, or delete one.
-- **Download CSV** opens in Excel or Google Sheets, with one column per question (and per
-  fighter or difficulty for the grid questions). Bangla text shows correctly.
+The CPU is built on **EmoBT**, an emotional behaviour tree from a 2023 research report. It keeps four emotions that change as the fight goes on:
 
-## Changing the game details or questions
+| Emotion | Rises when it… |
+|---|---|
+| Happiness | lands hits or is winning |
+| Anger | gets hit while still healthy, or falls behind |
+| Fear | gets hit while badly hurt, or is cornered |
+| Anxiety | gets blocked, misses, or is cornered |
 
-- **Questions, the GX.games link and the version** live in `public/shared/questions.js`.
-  The survey page, the server's checks and both dashboards read that one file.
-  - `gameLink` is the online version's address, and `gameVersion` the version shown on the site.
-  - Keep each question's `id` the same, or old answers stop matching it.
-  - **For the next beta**, change `id: 'fightclub-beta-0.1.8'` at the top (for example to
-    `fightclub-beta-0.1.9`). New answers are then counted separately; the old ones stay.
-- **The home page text** is in `public/index.html`.
-- **The logo and icons** are `public/img/logo.webp`, `public/img/logo-header.webp`,
-  `public/favicon.ico`, `public/icon-192.png`, `public/icon-512.png` and
-  `public/apple-touch-icon.png`.
+Every decision is made by an **emotional selector** over four groups of actions:
 
-## Backups
+- **Attack:** a light, quick or heavy attack.
+- **Punish:** hit the opponent while they are open.
+- **Defend:** block, dodge or back off.
+- **Spacing:** walk in, step in or out, jump in, or hold position.
 
-From your computer, with the database details from your `.env` or your provider:
+Each option is scored on **risk, time and planning**, weighted by how the CPU feels right now. An angry CPU takes more risks, and a frightened one keeps its distance. Each fighter also weighs those three things in its own way.
 
-```bash
-pg_dump -h HOST -U USER -d DATABASE -t survey_responses > survey-backup.sql
-```
+**Reading the opponent:** the CPU judges your attack cooldown by timing. It expects a swing when you're ready and in range, and attacks while you can't swing back. It also keeps its guard up between its own decisions when you're a threat. This is what stops simple button-mashing from beating it.
 
-On Neon, you can also download a backup from its dashboard.
+### Difficulty levels
+
+| Level | How it plays |
+|---|---|
+| **Easy** | Keeps coming at you (about 30 attacks a minute), but is slow to react, hits softer (60% damage), never strings attacks and never punishes. Good for beginners. |
+| **Medium** | Heavy pressure (about 50 attacks a minute): takes the openings it gets, keeps its range, blocks what it sees coming, jumps in and punishes. |
+| **Hard** | Relentless (about 70 attacks a minute). Reacts fast, reads you well, punishes openings and attacks from the air. Blocks what it sees coming instead of turtling. |
+
+The CPU follows the same rules as a player: the same cooldowns, the same guard meter and the same frame data.
 
 ---
 
-## Optional settings
+## Languages
 
-Add any of these to `.env` (on your computer) or to Vercel's Environment Variables.
-Without them, the defaults are used.
+The whole game runs in **English or বাংলা**. Switch any time in **Settings → Language**, including from the pause menu. The choice is saved.
 
-| Setting | Default | What it does |
+| Part | English | Bangla |
 |---|---|---|
-| `DB_SSL` | on for hosted databases on Vercel, off on your computer | `true` or `false` to choose yourself. |
-| `DOWNLOAD_URL` | (none) | An `https://` link to the installer, instead of the file in `public/downloads/` (see above). |
-| `DOWNLOAD_SIZE_MB` | (none) | The installer's size, shown on the button when using `DOWNLOAD_URL`. |
-| `PUBLIC_RESULTS` | `true` | `false` hides the community results page. |
-| `PUBLIC_RESULTS_MIN` | `3` | Answers needed before results show. |
-| `ADMIN_SESSION_HOURS` | `12` | How long an admin sign-in lasts. |
-| `HOST` | `0.0.0.0` | On your computer: `127.0.0.1` allows only this computer. |
-| `TRUST_PROXY` | (off) | On your computer behind a tunnel or proxy: `true`. (Automatic on Vercel.) |
-| `COOKIE_SECURE` | `false` | On your computer over HTTPS: `true`. (Automatic on Vercel.) |
+| Menus, HUD and banners | English text | Bangla text, Bangla digits |
+| Announcer voice | English clips | Bangla clips |
+| Title screen | FIGHT CLUB art | ফাইট ক্লাব art |
+| Window title | FIGHT CLUB - Beta x.y.z | ফাইট ক্লাব - Beta x.y.z |
+| Intro video | `intro.mp4` (ends on the FIGHT CLUB title) | `intro_bn.mp4` (ends on the ফাইট ক্লাব title) |
+
+GameMaker can't shape Bangla text on its own, so every Bangla string is pre-rendered with proper shaping into sprites, and the game swaps them in when Bangla is selected.
 
 ---
 
-## Files
+## Settings
 
-```
-fightclub-survey/
-├── .env.example             settings to copy into .env
-├── vercel.json              Vercel settings: clean page addresses and security headers
-├── check-db.js              tests the database settings
-├── scripts/
-│   └── build-download-info.js   writes public/downloads/info.json
-├── src/
-│   ├── server.js            web server and API (Vercel runs this as one function)
-│   ├── db.js                PostgreSQL connection, the table, and queries
-│   ├── validate.js          checks each submission against the questions
-│   ├── stats.js             totals for the dashboards
-│   ├── csv.js               CSV export
-│   └── auth.js              admin password and sign-in cookie
-├── db/schema.sql            the table, for reference (the app creates it itself)
-└── public/                  everything the browser loads (Vercel serves this folder directly)
-    ├── index.html, home.js          home page
-    ├── survey.html, survey.js       the survey
-    ├── results.html, results.js     community results
-    ├── admin/                       admin dashboard
-    ├── shared/questions.js          every question, the game link and version
-    ├── downloads/                   the Windows installer and info.json
-    ├── img/, video/                 logo, fighter sprites, stages, title art, intro videos
-    ├── favicon.ico, icon-*.png, apple-touch-icon.png, manifest.webmanifest
-    ├── theme.js                     Light / Dark / System switch
-    ├── common.js                    shared charts and helpers
-    └── style.css
-```
+| Setting | Options |
+|---|---|
+| Music volume | 0–100% |
+| Fight SFX volume | 0–100% (also affects menu sounds and the announcer) |
+| CPU difficulty | Easy / Medium / Hard |
+| Round time | Limited (99) / Unlimited (∞) |
+| Window mode | Windowed 1920×1080 / Fullscreen (borderless, so Alt+Tab and screenshot tools don't minimise it) |
+| Key bindings | Keyboard or controller per player, rebind every action |
+| Language | English / বাংলা |
+| Reset to defaults | Everything except the language |
 
-## Security notes
+Settings are saved to `settings.ini`.
 
-- Each answer is checked against `public/shared/questions.js`. Unknown fields, invalid
-  choices and answers to hidden questions are dropped, and text is limited in length.
-- The admin sign-in is an HttpOnly, SameSite=Strict cookie signed with `SESSION_SECRET`.
-  Sign-in attempts are limited to 10 per 15 minutes.
-- Every page runs under a strict Content Security Policy (set in `vercel.json` on Vercel,
-  and by the server on your computer), and every answer is shown as plain text.
-- A hidden field catches simple spam bots; submissions are limited to 30 per 10 minutes from
-  one network.
-- The CSV export guards against spreadsheet formula injection.
-- Never share or commit `.env`.
+---
+
+## The website
+
+The website is a small Node.js (Express) app with a PostgreSQL database. It runs on your own computer or on Vercel.
+
+| Page | Address | What it's for |
+|---|---|---|
+| Home | `/` | The fighters (with their idle animations), stages, features, intro video in English and Bangla, and controls, with **Play online** and **Download for Windows** buttons. |
+| Survey | `/survey` | 27 questions in six short sections. No sign-in, no email, and no IP addresses stored. |
+| Results | `/results` | Totals that testers see after answering. Written answers stay private. |
+
+Every page has a **Light / Dark / System** theme switch.
+
+### Run it on your computer
+
+1. Install [Node.js](https://nodejs.org) (LTS) and PostgreSQL, and create a database (for example `fightclubsurvey`).
+2. Copy `.env.example` to `.env` and fill in the five `DB_` settings, `ADMIN_PASSWORD`, and `SESSION_SECRET` (make one with `npm run secret`).
+3. Run:
+
+   ```bash
+   npm install
+   node check-db.js   # optional: tests the database settings
+   npm start
+   ```
+
+4. Open <http://localhost:3000>. The app creates its table by itself.
+
+---
+
+## Credits and asset notes
+
+- **Design and development:** Md. Mirajul Islam Tashfi
+- **Bangla announcer voice:** generated for this game with ElevenLabs.
+- **Bangla UI font:** [Baloo Da 2](https://fonts.google.com/specimen/Baloo+Da+2), under the SIL Open Font License.
+- **CPU design:** based on the EmoBT emotional behaviour-tree research report (2023).
+
+> ⚠️ **Placeholder audio, not cleared for public release.** This beta uses some third-party audio for testing only:
+>
+> - **English announcer:** from *Tekken 8* (© Bandai Namco).
+> - **Menu sounds:** from *NieR:Automata* (© Square Enix).
+> - **Fight sound effects:** from free sound-effect compilations whose licences have not been confirmed.
+> - **Title music (`a_music`):** source to be confirmed.
+>
+> All of these must be replaced or properly licensed before any public or commercial release.
+
+---
+
+*FIGHT CLUB: made in Bangladesh.*
