@@ -420,3 +420,6 @@ header.brand .brand-logo { height: 40px; }
   .brand-logo { height: 36px; }
   .site-head .brand-sub { display: none; }
 }
+
+.made-by { margin: 4px 0 0; color: var(--muted); font-size: 15px; }
+.made-by strong { color: var(--text); }

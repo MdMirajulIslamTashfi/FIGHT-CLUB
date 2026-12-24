@@ -233,8 +233,9 @@ The website is a small Node.js (Express) app with a PostgreSQL database. It runs
 | Page | Address | What it's for |
 |---|---|---|
 | Home | `/` | The fighters (with their idle animations), stages, features, intro video in English and Bangla, and controls, with **Play online** and **Download for Windows** buttons. |
-| Survey | `/survey` | 27 questions in six short sections. No sign-in, no email, and no IP addresses stored. |
+| Survey | `/survey` | Short sections on the play session, fighters, fighting feel, problems and overall fun, plus two sections on the CPU and its emotions for Arcade players. No sign-in, no email, and no IP addresses stored. |
 | Results | `/results` | Totals that testers see after answering. Written answers stay private. |
+| Admin | `/admin` | Charts for every question, every written answer, each response, filters and a CSV download. Password-protected. |
 
 Every page has a **Light / Dark / System** theme switch.
 
@@ -251,6 +252,25 @@ Every page has a **Light / Dark / System** theme switch.
    ```
 
 4. Open <http://localhost:3000>. The app creates its table by itself.
+
+### Put it on Vercel
+
+1. Import this repository at [vercel.com/new](https://vercel.com/new). Vercel detects Express, so leave the build settings as they are.
+2. Add a hosted PostgreSQL database. The easiest is the project's **Storage** tab (Neon), which connects itself. Your own computer's database can't be reached from Vercel.
+3. Under **Settings → Environment Variables**, add `ADMIN_PASSWORD` and `SESSION_SECRET`. For the download button, also add `DOWNLOAD_URL` (the installer's link on the Releases page) and `DOWNLOAD_SIZE_MB`. Then redeploy.
+4. Open `/api/health` on your site. `{"ok":true}` means the database is connected.
+
+### Where to change things
+
+| What | Where |
+|---|---|
+| Survey questions, the GX.games link (`gameLink`) and the version (`gameVersion`) | `public/shared/questions.js` |
+| Start a fresh set of survey answers for a new beta | change `id` at the top of `public/shared/questions.js` |
+| Home page text | `public/index.html` |
+| Windows download | `DOWNLOAD_URL` and `DOWNLOAD_SIZE_MB` in `.env` (and on Vercel), then run `npm start` once to update `public/downloads/info.json` |
+| Logo and icons | `public/img/logo.webp`, `public/img/logo-header.webp`, `public/favicon.ico`, `public/icon-*.png` |
+
+The installer itself isn't stored in this repository (`*.exe` files in `public/downloads/` are ignored by Git); it lives on the Releases page.
 
 ---
 
@@ -272,4 +292,4 @@ Every page has a **Light / Dark / System** theme switch.
 
 ---
 
-*FIGHT CLUB: made in Bangladesh.*
+*FIGHT CLUB: made in Bangladesh by MD. Mirajul Islam Tashfi.*
